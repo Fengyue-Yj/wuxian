@@ -46,9 +46,10 @@ function escapeHtml(text) {
   return String(text || "").replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch]);
 }
 
-function stripHtmlToText(html) {
+function stripHtmlToText(html, tagSeparator = " ") {
   return String(html || "")
-    .replace(/<[^>]+>/g, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, tagSeparator)
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
@@ -317,9 +318,18 @@ function isWhitespaceToken(token) {
   return token && token.type === "raw" && /^\s*$/.test(token.raw);
 }
 
-function enhanceEssayHtml(html) {
-  if (!html) return "";
+function createSectionId(title, usedIds) {
+  const words = title.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu);
+  const base = words ? `section-${words.join("-")}` : "section";
+  let id = base;
+  for (let suffix = 2; usedIds.has(id); suffix++) {
+    id = `${base}-${suffix}`;
+  }
+  usedIds.add(id);
+  return id;
+}
 
+function enhanceEssayHtml(html) {
   const rawTokens = tokenizeTopLevelHtml(html);
   const tokens = [];
 
@@ -343,6 +353,8 @@ function enhanceEssayHtml(html) {
   }
 
   const output = [];
+  const sections = [];
+  const sectionIds = new Set();
   let atEssayStart = true;
 
   for (let i = 0; i < tokens.length; i++) {
@@ -351,6 +363,18 @@ function enhanceEssayHtml(html) {
     if (isWhitespaceToken(token)) {
       output.push(token.raw);
       continue;
+    }
+
+    // Marked emits bare headings. Keep author-supplied HTML attributes and anchors intact.
+    if ((token.tag === "h2" || token.tag === "h3") && token.raw.startsWith(`<${token.tag}>`)) {
+      const title = stripHtmlToText(token.innerHtml, "");
+      if (title) {
+        const id = createSectionId(title, sectionIds);
+        sections.push({ id, title, level: Number(token.tag[1]) });
+        output.push(`<${token.tag} id="${id}" tabindex="-1">${token.innerHtml}</${token.tag}>`);
+        atEssayStart = false;
+        continue;
+      }
     }
 
     if (token.type === "image-group") {
@@ -430,7 +454,7 @@ function enhanceEssayHtml(html) {
     atEssayStart = false;
   }
 
-  return output.join("");
+  return { contentHtml: output.join(""), sections };
 }
 
 function unescapeCmsEmphasisOutsideCode(markdown) {
@@ -529,7 +553,7 @@ const renderEssay = cache(async (slug) => {
 
   return {
     essay: essayMeta,
-    contentHtml: enhanceEssayHtml(html),
+    ...enhanceEssayHtml(html),
     cover: (await Promise.all(images)).find(Boolean),
   };
 });
@@ -575,9 +599,9 @@ export default async function Essay({ params }) {
     notFound();
   }
 
-  const { essay, contentHtml } = rendered;
+  const { essay, contentHtml, sections } = rendered;
   return (
-    <EssayDetailClient essay={essay}>
+    <EssayDetailClient essay={essay} sections={sections}>
       <main className="essay-content" lang="zh-CN" dangerouslySetInnerHTML={{ __html: contentHtml }} />
     </EssayDetailClient>
   );

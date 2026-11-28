@@ -1,9 +1,7 @@
 import "./fonts/fonts.css";
 import "./globals.css";
 import { SettingsProvider } from "./contexts/SettingsContext";
-
-const KINGHWA_OLDSONG_CSS =
-  "https://cdn.jsdelivr.net/npm/@chinese-fonts/jhlst@3.0.0/dist/%E4%BA%AC%E8%8F%AF%E8%80%81%E5%AE%8B%E4%BD%93v2_002/result.css";
+import ReadingFont from "./components/ReadingFont";
 
 const initPreferencesScript = `(function(){try{var r=document.documentElement;var t=localStorage.getItem('app-theme');if(t==='light'){r.classList.remove('dark');}else{r.classList.add('dark');}var l=localStorage.getItem('app-lang');r.lang=(l==='zh-CN'||l==='zh-TW'||l==='en')?l:'zh-CN';}catch(e){}})();`;
 
@@ -28,8 +26,8 @@ export default function RootLayout({ children }) {
     >
       <head>
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        <link rel="stylesheet" href={KINGHWA_OLDSONG_CSS} />
         <script dangerouslySetInnerHTML={{ __html: initPreferencesScript }} />
+        <ReadingFont />
       </head>
       <body>
         <SettingsProvider>

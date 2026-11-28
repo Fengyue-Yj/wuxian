@@ -11,7 +11,7 @@ export default function EssayComments({ slug }) {
 
   return (
     <section className={styles.section} aria-labelledby="essay-comments-heading">
-      <h2 id="essay-comments-heading">{t.commentsHeading}</h2>
+      <h2 id="essay-comments-heading" tabIndex={-1}>{t.commentsHeading}</h2>
       <p>{t.commentsSignIn}</p>
       <Giscus
         id="essay-comments"

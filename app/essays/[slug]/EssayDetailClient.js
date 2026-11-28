@@ -5,7 +5,7 @@ import EssayComments from "../../components/EssayComments";
 import SettingsMenu from "../../components/SettingsMenu";
 import { formatEssayDate } from "@/lib/formatEssayDate";
 
-export default function EssayDetailClient({ essay, children }) {
+export default function EssayDetailClient({ essay, sections, children }) {
   const { t, language } = useSettings();
 
   return (
@@ -26,8 +26,25 @@ export default function EssayDetailClient({ essay, children }) {
             </time>
           )}
           {essay.author && <span lang="zh-CN">{essay.date && " · "}{essay.author}</span>}
+          {(essay.date || essay.author) && <span aria-hidden="true"> · </span>}
+          <a href="#essay-comments-heading" className="comments-link">{t.commentsHeading}</a>
         </div>
       </header>
+
+      {sections.length > 1 && (
+        <details className="essay-toc">
+          <summary>{t.articleContents}</summary>
+          <nav aria-label={t.articleContents}>
+            <ul lang="zh-CN">
+              {sections.map(({ id, title, level }) => (
+                <li key={id} className={level === 3 ? "toc-subheading" : undefined}>
+                  <a href={`#${id}`}>{title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      )}
 
       {children}
 

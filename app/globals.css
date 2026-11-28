@@ -56,7 +56,7 @@ a {
 }
 a:hover { opacity: 0.7; }
 
-:where(a, button, input):focus-visible {
+:where(a, button, input, summary):focus-visible {
   outline: 2px solid var(--meta-color);
   outline-offset: 3px;
 }
@@ -616,6 +616,36 @@ html.dark .settings-options button.active {
   height: 1px;
   background-color: var(--meta-color);
   margin: 2rem auto 0 auto;
+}
+.comments-link {
+  display: inline-block;
+  padding-inline: 0.2em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.essay-toc {
+  margin: -1rem 0 2.5rem;
+  border-block: 1px solid var(--rule-color);
+}
+.essay-toc summary {
+  padding-block: 0.7rem;
+  color: var(--meta-color);
+  cursor: pointer;
+}
+.essay-toc ul {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding-inline-start: 1.15rem;
+}
+.essay-toc .toc-subheading { padding-inline-start: 1em; }
+.essay-toc a {
+  display: block;
+  padding-block: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.essay-toc a:hover { text-decoration: underline; }
+.essay-content :is(h2, h3)[id], #essay-comments-heading {
+  scroll-margin-block-start: 1.25rem;
 }
 .essay-content p {
   margin-bottom: 1.85rem;
