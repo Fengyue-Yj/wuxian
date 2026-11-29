@@ -1,0 +1,18 @@
+@import url("https://giscus.app/themes/light.css");
+@import url("./typography.css");
+
+:root { color-scheme: light; }
+
+main {
+  --color-fg-default: #302c28;
+  --color-fg-muted: #686159;
+  --color-canvas-default: #fdfbf7;
+  --color-canvas-subtle: #f5f1ea;
+  --color-canvas-overlay: #fffdfa;
+  --color-border-default: #c8c0b4;
+  --color-border-muted: #ded8ce;
+  --color-accent-fg: #854835;
+  --color-btn-primary-bg: #854835;
+  --color-btn-primary-text: #fffaf5;
+  --color-btn-primary-hover-bg: #713a2a;
+}

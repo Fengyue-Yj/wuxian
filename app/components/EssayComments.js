@@ -24,7 +24,7 @@ export default function EssayComments({ slug }) {
         strict="1"
         reactionsEnabled="0"
         inputPosition="top"
-        theme={theme === "dark" ? "transparent_dark" : "light"}
+        theme={`https://fengyue-yj.github.io/wuxian/giscus/${theme}.css`}
         lang={language}
         loading="lazy"
       />

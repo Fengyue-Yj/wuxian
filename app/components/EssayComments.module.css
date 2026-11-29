@@ -6,12 +6,21 @@
 }
 
 .section h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.4rem;
-  font-weight: 600;
+  width: fit-content;
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+}
+
+.section h2:focus-visible {
+  outline: 2px solid var(--meta-color);
+  outline-offset: 4px;
 }
 
 .section p {
   margin: 0 0 1.15rem;
   color: var(--meta-color);
+  line-height: 1.7;
 }

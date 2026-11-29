@@ -1,0 +1,41 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-normal-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+:root {
+  --comment-cjk: "KingHwa_OldSong", "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun";
+}
+
+:root:lang(zh-TW) {
+  --comment-cjk: "KingHwa_OldSong", "Songti TC", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", "LiSong Pro", "PMingLiU";
+}
+
+main {
+  --comment-font: "Cormorant Garamond", Georgia, var(--comment-cjk), serif;
+  --color-fg-subtle: var(--color-fg-muted);
+  --color-canvas-inset: var(--color-canvas-default);
+  --color-accent-emphasis: var(--color-accent-fg);
+  --color-btn-primary-selected-bg: var(--color-btn-primary-hover-bg);
+  color: var(--color-fg-default);
+  font-family: var(--comment-font);
+}
+
+main :is(button, input, select, .btn, .markdown),
+main textarea:not(.gsc-is-fixed-width) {
+  font-family: var(--comment-font);
+}
+
+main textarea.form-control,
+main .markdown {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+main textarea.form-control::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}

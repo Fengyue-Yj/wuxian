@@ -164,7 +164,10 @@ export default function EssayFeed({ essays = [] }) {
                   placeholder={t?.searchPlaceholder || ""}
                   aria-label={t?.searchBtn || "Search"}
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value);
+                    setShowCalendar(false);
+                  }}
                 />
                 {hasDatedEssays && (
                   <button
