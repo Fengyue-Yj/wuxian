@@ -5,6 +5,7 @@ import { Marked, Renderer } from "marked";
 import sharp from "sharp";
 import { getEssays, getEssayData } from "@/lib/essays";
 import EssayDetailClient from "./EssayDetailClient";
+import ReadingFontPreloads from "../../components/ReadingFontPreloads";
 
 const defaultRenderer = new Renderer();
 const UNSAFE_IMAGE_PROTOCOL_RE = /^(javascript|vbscript):/i;
@@ -601,8 +602,11 @@ export default async function Essay({ params }) {
 
   const { essay, contentHtml, sections } = rendered;
   return (
-    <EssayDetailClient essay={essay} sections={sections}>
-      <main className="essay-content" lang="zh-CN" dangerouslySetInnerHTML={{ __html: contentHtml }} />
-    </EssayDetailClient>
+    <>
+      <ReadingFontPreloads text={essay.title} />
+      <EssayDetailClient essay={essay} sections={sections}>
+        <main className="essay-content" lang="zh-CN" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      </EssayDetailClient>
+    </>
   );
 }

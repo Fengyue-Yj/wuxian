@@ -1,7 +1,7 @@
 import "./fonts/fonts.css";
+import "./fonts/kinghwa.generated.css";
 import "./globals.css";
 import { SettingsProvider } from "./contexts/SettingsContext";
-import ReadingFont from "./components/ReadingFont";
 
 const initPreferencesScript = `(function(){try{var r=document.documentElement;var t=localStorage.getItem('app-theme');if(t==='light'){r.classList.remove('dark');}else{r.classList.add('dark');}var l=localStorage.getItem('app-lang');r.lang=(l==='zh-CN'||l==='zh-TW'||l==='en')?l:'zh-CN';}catch(e){}})();`;
 
@@ -25,9 +25,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: initPreferencesScript }} />
-        <ReadingFont />
       </head>
       <body>
         <SettingsProvider>

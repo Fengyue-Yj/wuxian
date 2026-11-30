@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/app/fonts/kinghwa.generated.css
+/public/fonts/kinghwa-2.002/
 
 # production
 /build
