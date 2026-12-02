@@ -37,4 +37,5 @@ collections:
       - {label: "发布日期", name: "date", widget: "datetime"}
       - {label: "作者", name: "author", widget: "string", required: false}
       - {label: "摘要", name: "excerpt", widget: "text", required: false}
+      - {label: "按二级标题分篇翻页", name: "paginate", widget: "boolean", default: false, required: false, hint: "适用于合集。第一个二级标题前的文字显示在目录页，每个二级标题开启一篇。"}
       - {label: "正文", name: "body", widget: "markdown"}

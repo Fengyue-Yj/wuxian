@@ -330,8 +330,7 @@ function createSectionId(title, usedIds) {
   return id;
 }
 
-function enhanceEssayHtml(html) {
-  const rawTokens = tokenizeTopLevelHtml(html);
+function enhanceEssayHtml(rawTokens) {
   const tokens = [];
 
   for (const token of rawTokens) {
@@ -458,6 +457,28 @@ function enhanceEssayHtml(html) {
   return { contentHtml: output.join(""), sections };
 }
 
+function buildEssayPages(html, paginate) {
+  const introduction = [];
+  const chapters = [];
+  let current = introduction;
+
+  for (const token of tokenizeTopLevelHtml(html)) {
+    const title = paginate && token.tag === "h2" ? stripHtmlToText(token.innerHtml, "") : "";
+    if (title) {
+      current = [];
+      const id = String(chapters.length + 1).padStart(2, "0");
+      chapters.push({ id, title, tokens: current });
+    } else {
+      current.push(token);
+    }
+  }
+
+  return {
+    ...enhanceEssayHtml(introduction),
+    chapters: chapters.map(({ id, title, tokens }) => ({ id, title, ...enhanceEssayHtml(tokens) })),
+  };
+}
+
 function unescapeCmsEmphasisOutsideCode(markdown) {
   const str = String(markdown || "");
   if (!str.includes("\\*")) return str;
@@ -554,29 +575,41 @@ const renderEssay = cache(async (slug) => {
 
   return {
     essay: essayMeta,
-    ...enhanceEssayHtml(html),
-    cover: (await Promise.all(images)).find(Boolean),
+    ...buildEssayPages(html, essayMeta.paginate),
+    images: (await Promise.all(images)).filter(Boolean),
   };
 });
 
 export async function generateStaticParams() {
   const essays = await getEssays();
-  return essays.map((essay) => ({
-    slug: essay.slug,
+  const paths = await Promise.all(essays.map(async ({ slug, paginate }) => {
+    const root = { parts: [slug] };
+    if (!paginate) return [root];
+    const { chapters } = await renderEssay(slug);
+    return [root, ...chapters.map(({ id }) => ({ parts: [slug, id] }))];
   }));
+  return paths.flat();
+}
+
+async function getPage(params) {
+  const { parts } = await params;
+  if (parts.length > 2) notFound();
+  const [slug, chapterId] = parts;
+  const rendered = await renderEssay(slug);
+  if (!rendered) notFound();
+  const chapterIndex = rendered.chapters.findIndex(({ id }) => id === chapterId);
+  if (chapterId && chapterIndex < 0) notFound();
+  return { ...rendered, chapterIndex, page: rendered.chapters[chapterIndex] ?? rendered };
 }
 
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const rendered = await renderEssay(slug);
-  if (!rendered) {
-    return {};
-  }
-
-  const { essay, cover } = rendered;
-  const url = `/wuxian/essays/${encodeURIComponent(essay.slug)}`;
-  const pageTitle = `${essay.title} | 吴现 · 无限`;
+  const { essay, chapters, page, images } = await getPage(params);
+  const url = `/wuxian/essays/${encodeURIComponent(essay.slug)}${page.id ? "/" + page.id : ""}`;
+  const pageTitle = page.id ? `${page.title} | ${essay.title}` : `${essay.title} | 吴现 · 无限`;
   const description = essay.excerpt || "枝生无限月，花满自然秋。";
+  const cover = chapters.length
+    ? images.find(({ url }) => page.contentHtml.includes(`src="${escapeHtml(url)}"`))
+    : images[0];
 
   return {
     title: pageTitle,
@@ -594,18 +627,20 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function Essay({ params }) {
-  const { slug } = await params;
-  const rendered = await renderEssay(slug);
-  if (!rendered) {
-    notFound();
-  }
-
-  const { essay, contentHtml, sections } = rendered;
+  const { essay, chapters, chapterIndex, page } = await getPage(params);
+  const book = chapters.length ? {
+    index: chapterIndex,
+    entries: chapters.map(({ id, title }) => ({ id, title })),
+  } : null;
   return (
     <>
-      <ReadingFontPreloads text={essay.title} />
-      <EssayDetailClient essay={essay} sections={sections}>
-        <main className="essay-content" lang="zh-CN" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      <ReadingFontPreloads text={page.title ?? essay.title} />
+      <EssayDetailClient essay={essay} sections={page.sections} book={book}>
+        {book && chapterIndex < 0 ? (
+          <div className="book-introduction" lang="zh-CN" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />
+        ) : (
+          <main className="essay-content" lang="zh-CN" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />
+        )}
       </EssayDetailClient>
     </>
   );

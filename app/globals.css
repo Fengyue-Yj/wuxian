@@ -583,6 +583,66 @@ html.dark .settings-options button.active {
   position: relative;
 }
 .reading-nav { margin-bottom: 4rem; }
+.book-reader .reading-nav { margin-bottom: clamp(2rem, 7vw, 3.5rem); }
+.book-reader .reading-header { margin-bottom: 2rem; }
+.book-reader .reading-title { scroll-margin-top: 5rem; }
+.book-series, .book-introduction, .book-subtitle {
+  color: var(--meta-color);
+  text-align: center;
+}
+.book-series { margin: 0 0 0.75rem; font-size: 0.95rem; }
+.book-subtitle { margin: -0.35rem 0 1.25rem; font-size: 1.12rem; letter-spacing: 0.08em; }
+.book-introduction { margin-bottom: 2.25rem; font-size: 0.95rem; }
+.book-introduction p { margin: 0.35rem 0; }
+.book-contents-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule-color);
+  padding-bottom: 0.65rem;
+}
+.book-contents-heading h2 { margin: 0; font-size: 1.4rem; font-weight: 500; scroll-margin-top: 1.5rem; }
+.book-contents-heading span, .book-contents a span { color: var(--meta-color); }
+.book-contents ol { list-style: none; padding: 0; margin: 0; }
+.book-contents li { border-bottom: 1px solid var(--rule-color); }
+.book-contents li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0.65rem 0.2rem;
+  font-size: 1.06rem;
+}
+.book-contents li a:hover, .book-pager a:hover { color: var(--foreground); background: var(--caption-bg); opacity: 1; }
+.book-reader .essay-content > blockquote {
+  margin: 0 0 2.2rem;
+  padding: 1rem clamp(0.85rem, 3vw, 1.4rem);
+  border-inline-start: 2px solid var(--rule-color);
+  background: var(--caption-bg);
+}
+.book-reader .essay-content > blockquote p {
+  margin: 0 0 0.55rem;
+  font-size: 0.98rem;
+  line-height: 1.8;
+  text-align: start;
+  text-indent: 0;
+}
+.book-reader .essay-content > blockquote p:last-child { margin-bottom: 0; }
+.book-reader .essay-content > blockquote img { margin: 1rem auto 0; background: #fff; }
+.book-reader .essay-content > blockquote p:has(> img) + p:has(> em:only-child) { text-align: center; }
+.book-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  border-block: 1px solid var(--rule-color);
+  margin: 1.5rem 0;
+}
+.book-pager a { grid-row: 1; padding: 0.8rem 0.15rem; }
+.book-previous { grid-column: 1; text-align: left; }
+.book-index-link { grid-column: 2; color: var(--meta-color); }
+.book-next { grid-column: 3; text-align: right; }
 .back-link {
   font-family: var(--font-serif);
   font-size: 1rem;
